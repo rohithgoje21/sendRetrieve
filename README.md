@@ -139,6 +139,7 @@ One `npm install` at the root installs both workspaces (`client/`, `server/`).
 docker compose up --build                          # app, worker, MongoDB, Redis, RabbitMQ, MinIO, ClamAV
 docker compose --profile monitoring up --build     # ... plus Prometheus, Alertmanager, Grafana
 docker compose up --scale worker=3                 # more workers
+docker compose up --build --scale app=3            # more API instances, load-balanced by nginx
 ```
 
 | Service | URL |
@@ -335,8 +336,8 @@ Errors are JSON: `{ "error": "message", "field"?: "..." }`. An expired session r
 ```
 package.json            npm workspaces; scripts for both halves, E2E, lint
 Dockerfile              One image: builds the React app; runs the API (or `node worker.js`)
-docker-compose.yml      App, worker, MongoDB, Redis, RabbitMQ, MinIO, ClamAV; monitoring profile
-docker/                 MinIO (built from source), ClamAV config, Prometheus/Alertmanager/Grafana
+docker-compose.yml      App, worker, nginx, MongoDB, Redis, RabbitMQ, MinIO, ClamAV; monitoring profile
+docker/                 nginx (reverse proxy, for scaling app), MinIO (built from source), ClamAV config, Prometheus/Alertmanager/Grafana
 render.yaml             Render: API, worker, Key Value          railway.json   single service
 .github/                CI, deploy, CodeQL workflows; Dependabot
 e2e/                    Playwright: test server (in-memory MongoDB) and specs

@@ -23,6 +23,10 @@ const watched = new Set<string>();
 export const getSocket = (): Socket =>
     (socket ??= io(REALTIME_URL, {
         autoConnect: false,
+        // WebSocket only, no HTTP long-polling: polling's handshake needs several
+        // requests to land on the same server process, which breaks once the API
+        // runs as more than one instance behind a load balancer (see docker/nginx).
+        transports: ["websocket"],
         auth: (callback) => {
             if (!signedIn) return callback({});
             api<{ token: string }>("/api/auth/realtime-token")

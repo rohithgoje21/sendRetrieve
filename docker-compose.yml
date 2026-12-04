@@ -1,9 +1,11 @@
 # The whole stack locally:   docker compose up --build
 #
-#   App               http://localhost:8080    (APP_PORT)
+#   App               http://localhost:8080    (APP_PORT, via the nginx reverse proxy)
 #   MinIO (S3 API)    http://localhost:9000    (MINIO_PORT)  browsers upload here directly
 #   MinIO console     http://localhost:9001    (MINIO_CONSOLE_PORT)
 #   RabbitMQ console  http://localhost:15672   (RABBITMQ_CONSOLE_PORT)
+#
+# More API instances, load-balanced by nginx:   docker compose up --build --scale app=3
 #
 # Monitoring (optional):   docker compose --profile monitoring up --build
 #
@@ -59,17 +61,29 @@ x-depends-on-infrastructure: &depends-on-infrastructure
     condition: service_healthy
 
 services:
-  # The API (and the React app it serves).
+  # The API (and the React app it serves). Not host-facing: nginx is, so it
+  # can be scaled (docker compose up --scale app=3) without replicas fighting
+  # over the same host port.
   app:
     build: .
     image: sendretrieve-app
-    ports:
-      - "${APP_PORT:-8080}:8080"
     environment:
       <<: *app-environment
       PORT: 8080
-      TRUST_PROXY: 0
+      TRUST_PROXY: 1
     depends_on: *depends-on-infrastructure
+    restart: unless-stopped
+
+  # Reverse proxy so the app service can be scaled; see docker/nginx/nginx.conf.
+  nginx:
+    image: nginx:1.29-alpine
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app:
+        condition: service_started
     restart: unless-stopped
 
   # Background jobs: malware scans and thumbnails, file cleanup, emails,
