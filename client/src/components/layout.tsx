@@ -77,13 +77,12 @@ function UserMenu({ user }: { user: User }) {
                 onClick={() => setOpen((o) => !o)}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                aria-label="Account menu"
                 className="flex cursor-pointer items-center gap-2 rounded-full py-1 pr-2 pl-1 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:hover:bg-zinc-800"
             >
                 <span className="flex size-7 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white uppercase">
                     {user.name.trim().charAt(0) || "?"}
                 </span>
-                <span className="hidden max-w-36 truncate text-sm font-medium sm:block">{user.name}</span>
+                <span className="max-sm:sr-only max-w-36 truncate text-sm font-medium">{user.name}</span>
                 <ChevronDown className="size-4 text-zinc-500 dark:text-zinc-400" aria-hidden />
             </button>
 

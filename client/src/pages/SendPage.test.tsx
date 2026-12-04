@@ -56,5 +56,5 @@ test("guests are invited to log in; signed-in users are told where the share goe
     mockApi({ "GET /api/auth/me": [200, { user: testUser }], "GET /api/config": [200, testConfig] });
     renderApp("/");
     expect(await screen.findByText(/this share will appear in/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Account menu" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ada Lovelace/ })).toBeInTheDocument();
 });

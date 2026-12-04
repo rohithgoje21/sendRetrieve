@@ -69,7 +69,7 @@ describe("signed-in users", () => {
             "GET /api/auth/realtime-token": [200, { token: "rt-token", expiresInSeconds: 120 }],
         });
         renderApp("/");
-        await screen.findByRole("button", { name: "Account menu" });
+        await screen.findByRole("button", { name: /Ada Lovelace/ });
 
         const socket = appSocket();
         await vi.waitFor(() => expect(socket.connected).toBe(true));
